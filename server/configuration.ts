@@ -1,4 +1,5 @@
 // Load values from .env file and put them into process.env.
+import cron from "node-cron";
 import { z } from "zod";
 
 /**
@@ -40,8 +41,11 @@ const ConfigurationZod = z.object({
     reloadTemplates: z.boolean(),
     /**
      * Cron expression for cache reloading.
+     * Use an empty value to disable the reloading.
      */
-    labelReloadCron: z.string(),
+    labelReloadCron: z.string().refine(
+      (value) => value === "" || cron.validate(value),
+      "LABEL_CACHE_RELOAD_CRON is not a valid cron expression."),
     /**
      * URL to partials for header and footer.
      */
@@ -136,7 +140,7 @@ const createConfiguration = (): Configuration => {
         process.env.NODE_ENV === "development" ||
         process.env.HTTP_SERVE_STATIC === "1",
       reloadTemplates: process.env.NODE_ENV === "development",
-      labelReloadCron: process.env.LABEL_CACHE_RELOAD_CRON ?? "0/15 * * * *",
+      labelReloadCron: process.env.LABEL_CACHE_RELOAD_CRON ?? "*/15 * * * *",
       partialsUrl: process.env.PARTIALS_URL,
     },
     services: {
