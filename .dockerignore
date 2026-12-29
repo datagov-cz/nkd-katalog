@@ -1,3 +1,10 @@
-**/node_modules/
-.git
-.env
+# Ignore everything except the files used by the Dockerfile.
+*
+!package.json
+!package-lock.json
+!tsconfig.json
+!server/
+!assets/
+
+# Tests are not send as we do not use them in the image.
+**/*.test.ts
