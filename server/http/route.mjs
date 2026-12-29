@@ -1,5 +1,6 @@
 import createV2Statistics from "./api/v2/statistics/api-v2-statistics.mjs";
 import createV2Quality from "./api/v2/quality/api-v2-quality-presenter.mjs";
+import createV2Status from "./api/v2/status/api-v2-status.ts";
 
 import createApplicationList from "./application-list/application-list-presenter.mjs";
 import createApplicationDetail from "./application-detail/application-detail-presenter.mjs";
@@ -29,6 +30,8 @@ export function registerHttpRoutes(server, services, wrapHandler) {
     server, wrapHandler(createV2Quality(services)));
   registerHandler(
     server, wrapHandler(createV2Statistics(services)));
+  registerHandler(
+    server, wrapHandler(createV2Status()));
 
   // Application list.
 
@@ -103,6 +106,7 @@ function registerHandler(server, handler) {
   server.route({
     method: "GET",
     url: "/" + handler.path,
+    logLevel: handler.logLevel,
     handler: handler.handler,
   });
 }

@@ -32,9 +32,16 @@ cp .env.example .env
 ```
 
 Proměnné `SOLR_READER_USER` a `SOLR_READER_PASSWORD` jsou povinné, bez nich se aplikace nespustí.
-Heslo obsahující znak `#` musí být v souboru `.env` uzavřeno v uvozovkách.
+Hodnoty v souboru `.env` pro Docker nesmí být uzavřeny v uvozovkách, přepínač `--env-file` by je předal jako součást hodnoty.
 
 Sestavený Docker image je možné pustit pomocí:
 ```bash
 docker run -p 3000:3000 -e PORT=3000 ghcr.io/datagov-cz/nkd-catalog:latest
 ```
+
+## Kontrola běhu aplikace
+
+Adresa `/api/v2/status` vrací stav 200, pokud aplikace běží a přijímá požadavky.
+Je určena pro kontroly v Kubernetes (`startupProbe`, `readinessProbe` a `livenessProbe`).
+Neověřuje dostupnost Solr, CouchDB ani SPARQL endpointu.
+Úspěšné požadavky na tuto adresu se nezapisují do logu.
