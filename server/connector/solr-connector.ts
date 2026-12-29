@@ -18,9 +18,18 @@ class DefaultSolrConnector implements SolrConnector {
 
   private solrUrl: string;
 
-  constructor(http: HttpConnector, solrUrl: string) {
+  /**
+   * Value of the Authorization header, must not be logged.
+   */
+  private authorization: string;
+
+  constructor(http: HttpConnector, options: SolrConnectorOptions) {
     this.http = http;
-    this.solrUrl = solrUrl;
+    this.solrUrl = options.url;
+    const token = Buffer
+      .from(`${options.user}:${options.password}`, "utf8")
+      .toString("base64");
+    this.authorization = `Basic ${token}`;
   }
 
   async query<T>(
@@ -29,21 +38,37 @@ class DefaultSolrConnector implements SolrConnector {
   ): Promise<SuccessSolrResponse<T>> {
     const url =
       this.solrUrl + "/" + core + "/query?" + solrQueryToUrlQuery(query);
-    const response = await this.http.fetch(url);
+    const response = await this.http.fetch(url, {
+      headers: { authorization: this.authorization },
+      redirect: "error",
+    });
+    // We do not log the URL or the query, they contain user's search text.
+    if (response.status === 401 || response.status === 403) {
+      logger.error({ core, status: response.status },
+        "Solr rejected the login, check SOLR_READER_USER and SOLR_READER_PASSWORD.");
+    }
     if (hasRequestFailed(response)) {
-      throw new HttpFailed(response, "Failed to fetch data from Solr.");
+      throw new HttpFailed(
+        response, `Failed to fetch data from Solr core '${core}'.`);
     }
     const payload = await response.json() as SolrResponse;
     if (isErrorSolrResponse(payload)) {
-      logger.info({ query, url }, "Solr request failed.");
+      logger.info({ core, status: payload.responseHeader.status },
+        "Solr request failed.");
       throw new Error("Solr request failed.");
     } else if (isSuccessSolrResponse<T>(payload)) {
       return payload;
     } else {
-      logger.warn({ query, url }, "Solr request failed with unknown response.");
+      logger.warn({ core }, "Solr request failed with unknown response.");
       throw new Error("Solr request failed.");
     }
   }
+}
+
+interface SolrConnectorOptions {
+  url: string;
+  user: string;
+  password: string;
 }
 
 function solrQueryToUrlQuery(query: SolrQuery): string {
@@ -62,7 +87,7 @@ function solrQueryToUrlQuery(query: SolrQuery): string {
 
 export function createSolrConnector(
   http: HttpConnector,
-  solrUrl: string,
-) {
-  return new DefaultSolrConnector(http, solrUrl);
+  options: SolrConnectorOptions,
+): SolrConnector {
+  return new DefaultSolrConnector(http, options);
 }

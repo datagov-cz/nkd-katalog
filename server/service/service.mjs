@@ -47,7 +47,11 @@ import { createLinkService } from "./link-service.ts";
  * @returns {Promise<Services>}
  */
 export async function createServices(configuration, http) {
-  const solr = createSolrConnector(http, configuration.services.solrUrl);
+  const solr = createSolrConnector(http, {
+    "url": configuration.services.solrUrl,
+    "user": configuration.services.solrUser,
+    "password": configuration.services.solrPassword,
+  });
   const couchdb = createCouchDbConnector(http, configuration.services.couchDbUrl);
 
   const couchDbDataset = createCouchDbDatasetSource(couchdb);

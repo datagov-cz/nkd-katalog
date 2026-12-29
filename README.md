@@ -14,6 +14,9 @@ Zde je vhodné vyjít ze šablony `.env.example`.
 cp .env.example .env
 ```
 
+Proměnné `SOLR_READER_USER` a `SOLR_READER_PASSWORD` jsou povinné, bez nich se aplikace nespustí.
+Heslo obsahující znak `#` musí být v souboru `.env` uzavřeno v uvozovkách.
+
 Pak je již možné provést samotné spuštění.
 ```bash
 npm --env-file-if-exists=.env run start
@@ -27,6 +30,9 @@ Zde je vhodné vyjít ze šablony `.env.example`.
 ```bash
 cp .env.example .env
 ```
+
+Proměnné `SOLR_READER_USER` a `SOLR_READER_PASSWORD` jsou povinné, bez nich se aplikace nespustí.
+Heslo obsahující znak `#` musí být v souboru `.env` uzavřeno v uvozovkách.
 
 Sestavený Docker image je možné pustit pomocí:
 ```bash

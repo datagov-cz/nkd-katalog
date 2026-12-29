@@ -1,6 +1,22 @@
 // Load values from .env file and put them into process.env.
 import { z } from "zod";
 
+/**
+ * Non-empty string, the error message contains only the variable name.
+ */
+function requiredVariable(name: string) {
+  const message = `Environment variable ${name} is required.`;
+  return z.string(message).min(1, message);
+}
+
+function hasUrlCredentials(value: string): boolean {
+  if (!URL.canParse(value)) {
+    return false;
+  }
+  const { username, password } = new URL(value);
+  return username !== "" || password !== "";
+}
+
 const ConfigurationZod = z.object({
   development: z.boolean(),
   http: z.object({
@@ -32,7 +48,15 @@ const ConfigurationZod = z.object({
     partialsUrl: z.url(),
   }),
   services: z.object({
-    solrUrl: z.string().url(),
+    /**
+     * Must not contain credentials, as the URL may be logged.
+     */
+    solrUrl: z.string().url().refine(
+      (value) => !hasUrlCredentials(value),
+      "SOLR_URL must not contain a user name or a password, "
+      + "use SOLR_READER_USER and SOLR_READER_PASSWORD."),
+    solrUser: requiredVariable("SOLR_READER_USER"),
+    solrPassword: requiredVariable("SOLR_READER_PASSWORD"),
     couchDbUrl: z.string().url(),
     /**
      * URL of SPARQL endpoint with quality measures.
@@ -117,6 +141,8 @@ const createConfiguration = (): Configuration => {
     },
     services: {
       solrUrl: stripTrailingSlash(process.env.SOLR_URL),
+      solrUser: process.env.SOLR_READER_USER,
+      solrPassword: process.env.SOLR_READER_PASSWORD,
       couchDbUrl: stripTrailingSlash(process.env.COUCHDB_URL),
       qualitySparqlUrl: process.env.QUALITY_SPARQL_URL,
     },
