@@ -1,4 +1,7 @@
+import type { FastifyInstance } from "fastify";
+
 import configuration from "./configuration.ts";
+import logger from "./logger.ts";
 import { createHttpServer, registerRoutes, startServer } from "./http/http-server.mjs";
 import { createHttpConnector } from "./connector/http-connector.ts";
 import { createServices } from "./service/service.mjs";
@@ -14,6 +17,7 @@ import { initializeFooter } from "./component/footer.ts";
   ]);
   //
   const server = await createHttpServer(configuration);
+  registerShutdown(server);
   const http = createHttpConnector();
   const services = await createServices(configuration, http);
   // `wrapHandler` is the seam for the golden capture harness
@@ -22,3 +26,21 @@ import { initializeFooter } from "./component/footer.ts";
   registerRoutes(configuration, server, services, (handler) => handler);
   startServer(server, configuration);
 })();
+
+/**
+ * Finish open requests before exit, when asked to stop.
+ */
+function registerShutdown(server: FastifyInstance): void {
+  for (const signal of ["SIGTERM", "SIGINT"] as const) {
+    process.once(signal, async () => {
+      logger.info("Received %s, closing the server.", signal);
+      try {
+        await server.close();
+        process.exit(0);
+      } catch (error) {
+        logger.error(error, "Failed to close the server.");
+        process.exit(1);
+      }
+    });
+  }
+}
