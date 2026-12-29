@@ -1,4 +1,5 @@
 import type { Configuration } from "../configuration.ts";
+import { toInlineJson } from "../html/escape.ts";
 
 export interface HeadData {
   matomoIsActive: boolean;
@@ -50,7 +51,7 @@ export function Head({ state }: { state: HeadData }) {
    * `{{> head }}` Handlebars include produced (its two-space body plus the
    * two-space include indent); a Commit B re-capture will re-flow it.
    */
-  const configuration = "window.GOV_DS_CONFIG = " + JSON.stringify({
+  const configuration = "window.GOV_DS_CONFIG = " + toInlineJson({
     canValidateWcagOnRender: true,
     iconsPath: ds + "assets/icons",
   }) + ";";

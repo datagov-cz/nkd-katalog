@@ -30,6 +30,15 @@ export function breakLines(value: unknown): string {
 }
 
 /**
+ * Serialize a value to JSON that is safe to insert into a `<script>` element.
+ * HTML escaping does not work there, and a plain `JSON.stringify` would let
+ * a value containing `</script>` close the element.
+ */
+export function toInlineJson(value: unknown): string {
+  return JSON.stringify(value).replace(/</g, "\\u003c");
+}
+
+/**
  * Collapse whitespace and cut a text to at most `maxLength` characters, on a
  * word boundary, for use as a `<meta name="description">` value. Returns
  * `null` for empty input, so callers can fall back to a static description.

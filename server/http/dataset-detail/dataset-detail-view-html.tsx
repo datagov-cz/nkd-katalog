@@ -36,7 +36,9 @@ import { ROUTE } from "../route-name.mjs";
 import { headerHtml } from "../../component/header.ts";
 import { footerHtml } from "../../component/footer.ts";
 import { renderToHtml } from "../../html/render-html.ts";
-import { breakLines, escapeExpression, truncateForMetaDescription } from "../../html/escape.ts";
+import {
+  breakLines, escapeExpression, toInlineJson, truncateForMetaDescription,
+} from "../../html/escape.ts";
 import { buildDetailSeoLinks } from "../../html/search-engine-optimization.ts";
 import { Language } from "../../localization/index.ts";
 import { ViewContext } from "../../service/view-context.ts";
@@ -251,7 +253,7 @@ export function prepareTemplateData(
       })),
       showAllHref: datasetListNavigation.linkFromServer({ isPartOf: dataset.iri })
     },
-    metadataAsString: JSON.stringify({
+    metadataAsString: toInlineJson({
       "@context": "http://schema.org/",
       "@type": "Dataset",
       name: dataset.title,
