@@ -1,3 +1,5 @@
+const LANGUAGES = ["cs", "en"];
+
 /**
  * @param {import('../../../../service/service.mjs').Services} services
  * @returns {{ path: string, handler: (request: any, reply: any) => Promise<void> }}
@@ -12,6 +14,14 @@ export default function createHandler(services) {
 
 async function handleRequest(services, request, reply) {
   const language = request.query?.language ?? "cs";
+  // The language is used in a name of a Solr field.
+  if (!LANGUAGES.includes(language)) {
+    reply
+      .code(400)
+      .header("Content-Type", "application/json; charset=utf-8")
+      .send({});
+    return;
+  }
   const responseData = {};
   await Promise.all([
     (async () => {
