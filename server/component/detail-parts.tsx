@@ -1,6 +1,7 @@
 import type { ComponentChildren } from "preact";
 
 import { breakLines } from "../html/escape.ts";
+import { ExternalLink } from "./external-link.tsx";
 
 /**
  * Term with its definitions, one column cell of a `.properties` grid.
@@ -27,14 +28,15 @@ export function DdLink({ item, title }: {
   return (
     <dd>
       <a href={item.href ?? ""}>{` ${item.label} `}</a>
-      <a
-        href={item.iri ?? ""}
+      <ExternalLink
+        href={item.iri}
+        iconOnly
         title={title}
         rel="nofollow noopener noreferrer"
         target="_blank"
       >
         <gov-icon name="box-arrow-up-right" />
-      </a>
+      </ExternalLink>
     </dd>
   );
 }

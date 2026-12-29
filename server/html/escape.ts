@@ -38,6 +38,20 @@ export function toInlineJson(value: unknown): string {
   return JSON.stringify(value).replace(/</g, "\\u003c");
 }
 
+const SAFE_PROTOCOLS = ["http:", "https:", "ftp:"];
+
+/**
+ * Check an address from metadata before it is used in `href`, as schemes like
+ * `javascript:` would run a code. Do not use for our own relative links.
+ * Returns `null` when the address must not be used.
+ */
+export function safeHref(value: string | null | undefined): string | null {
+  if (!value || !URL.canParse(value)) {
+    return null;
+  }
+  return SAFE_PROTOCOLS.includes(new URL(value).protocol) ? value : null;
+}
+
 /**
  * Collapse whitespace and cut a text to at most `maxLength` characters, on a
  * word boundary, for use as a `<meta name="description">` value. Returns

@@ -1,6 +1,7 @@
 import { FastifyReply } from "fastify";
 
 import { createHeadData } from "../../component/index.mjs";
+import { ExternalLink } from "../../component/external-link.tsx";
 import { Head } from "../../component/head.tsx";
 import { headerHtml } from "../../component/header.ts";
 import { footerHtml } from "../../component/footer.ts";
@@ -140,11 +141,13 @@ function CatalogItem({ value, ctx }: {
           <gov-flex gap="s" direction="column">
             <header>
               <h3 id={headlineId} class="gov-card__headline">
-                <a href={value.url ?? ""}>{value.title}</a>
+                {value.url ? <a href={value.url}>{value.title}</a> : value.title}
               </h3>
             </header>
             <p>
-              <a href={value.publisher.iri ?? ""}>{value.publisher.label}</a>
+              {value.publisher.iri
+                ? <a href={value.publisher.iri}>{value.publisher.label}</a>
+                : value.publisher.label}
             </p>
             <p>
               <a href={mailtoUrl(value.contactPoint.email)}>
@@ -153,12 +156,12 @@ function CatalogItem({ value, ctx }: {
               </a>
             </p>
             <gov-flex gap="xl">
-              <a href={value.homepageUrl} title={ctx.t("homepage-link")}>
+              <ExternalLink href={value.homepageUrl} iconOnly title={ctx.t("homepage-link")}>
                 <gov-icon name="house-door-fill" size="xl" />
-              </a>
-              <a href={value.endpointUrl} title={ctx.t("endpoint-link")}>
+              </ExternalLink>
+              <ExternalLink href={value.endpointUrl} iconOnly title={ctx.t("endpoint-link")}>
                 <gov-icon name="link-45deg" type="bootstrap" size="xl" />
-              </a>
+              </ExternalLink>
               <a href={value.validateUrl} title={ctx.t("validate-link")}>
                 <gov-icon name="communication" type="complex" size="xl" />
               </a>

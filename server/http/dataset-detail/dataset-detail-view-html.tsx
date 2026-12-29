@@ -43,6 +43,7 @@ import { buildDetailSeoLinks } from "../../html/search-engine-optimization.ts";
 import { Language } from "../../localization/index.ts";
 import { ViewContext } from "../../service/view-context.ts";
 import { RelatedItems } from "../../component/detail-parts.tsx";
+import { ExternalLink } from "../../component/external-link.tsx";
 import { createApplicableLegislation } from "../../dcat-ap-cz/index.ts";
 import {
   DatasetChips,
@@ -815,9 +816,11 @@ function DatasetProperties({ state, ctx }: {
       <div>
         <h1 className="inline">{heading.title}</h1>
         <span className="x-large">
-          <a href={heading.openUrl ?? ""}>
-            <gov-icon name="box-arrow-up-right" title={ctx.t("open-link-title")} />
-          </a>
+          {heading.openUrl ? (
+            <a href={heading.openUrl}>
+              <gov-icon name="box-arrow-up-right" title={ctx.t("open-link-title")} />
+            </a>
+          ) : null}
           {heading.editUrl ? (
             <a href={heading.editUrl}>
               <gov-icon name="pencil" title={ctx.t("edit-dataset-title")} type="bootstrap" />
@@ -896,14 +899,15 @@ function DatasetProperties({ state, ctx }: {
                 <dd>
                   {" "}
                   {item.label}{" "}
-                  <a
-                    href={item.iri ?? ""}
+                  <ExternalLink
+                    href={item.iri}
+                    iconOnly
                     title={ctx.t("go-to-link")}
                     rel="nofollow noopener noreferrer"
                     target="_blank"
                   >
                     <gov-icon name="box-arrow-up-right" />
-                  </a>
+                  </ExternalLink>
                 </dd>
               ))}
             </Dl>
@@ -939,7 +943,7 @@ function DatasetProperties({ state, ctx }: {
             <Dl term={ctx.t("dt-documentation")}>
               {dataset.documentation.map((url) => (
                 <dd className="documentation">
-                  <a href={url}>{ctx.t("show-documentation")}</a>
+                  <ExternalLink href={url}>{ctx.t("show-documentation")}</ExternalLink>
                   <span className="quality"></span>
                 </dd>
               ))}
@@ -958,7 +962,7 @@ function DatasetProperties({ state, ctx }: {
             <Dl term={ctx.t("dt-specification")}>
               {dataset.conformsTo.map((item) => (
                 <dd className="specification">
-                  <a href={item.href}>{item.label}</a>
+                  <ExternalLink href={item.href}>{item.label}</ExternalLink>
                   <span className="quality"></span>
                 </dd>
               ))}
@@ -972,14 +976,15 @@ function DatasetProperties({ state, ctx }: {
               <dd>
                 {" "}
                 {dataset.frequency.label}{" "}
-                <a
-                  href={dataset.frequency.iri ?? ""}
+                <ExternalLink
+                  href={dataset.frequency.iri}
+                  iconOnly
                   title={ctx.t("go-to-link")}
                   rel="nofollow noopener noreferrer"
                   target="_blank"
                 >
                   <gov-icon name="box-arrow-up-right" />
-                </a>
+                </ExternalLink>
               </dd>
             </Dl>
           ) : null}
@@ -993,10 +998,10 @@ function DatasetProperties({ state, ctx }: {
           {dataset.landingPage ? (
             <Dl term={ctx.t("dt-landing-page")}>
               <dd>
-                <a href={dataset.landingPage}>
+                <ExternalLink href={dataset.landingPage}>
                   {" "}
                   {ctx.t("show-landing-page")}{" "}
-                </a>
+                </ExternalLink>
               </dd>
             </Dl>
           ) : null}
@@ -1004,7 +1009,7 @@ function DatasetProperties({ state, ctx }: {
             <Dl term="ISVS">
               {dataset.publicInformationSystem.map((item) => (
                 <dd>
-                  <a href={item.href}>{item.label}</a>
+                  <ExternalLink href={item.href}>{item.label}</ExternalLink>
                 </dd>
               ))}
             </Dl>
@@ -1018,12 +1023,9 @@ function DatasetProperties({ state, ctx }: {
                       {item.url}
                     </span>
                   </a>
-                  <a href={item.url}>
-                    <gov-icon
-                      name="box-arrow-up-right"
-                      title={ctx.t("concept-link-title")}
-                    />
-                  </a>
+                  <ExternalLink href={item.url} iconOnly title={ctx.t("concept-link-title")}>
+                    <gov-icon name="box-arrow-up-right" />
+                  </ExternalLink>
                 </dd>
               ))}
             </Dl>
@@ -1065,9 +1067,9 @@ function LegislationDialog({ id, legislation, ctx }: {
             {applicableLegislation.isHighValueDataset(item) ? <HighValueDatasetChip ctx={ctx} /> : null}
             {applicableLegislation.isDynamicData(item) ? <DynamicDataChip ctx={ctx} /> : null}
             {applicableLegislation.isNonPublicData(item) ? <NonPublicChip ctx={ctx} /> : null}
-            <a href={item} rel="nofollow noopener noreferrer" target="_blank">
+            <ExternalLink href={item} rel="nofollow noopener noreferrer" target="_blank">
               {item}
-            </a>
+            </ExternalLink>
           </li>
         ))}
       </ul>
@@ -1088,14 +1090,15 @@ function DdLink({ item, title }: { item: HrefLabelIri, title: string }) {
   return (
     <dd>
       <a href={item.href ?? ""}>{` ${item.label} `}</a>
-      <a
-        href={item.iri ?? ""}
+      <ExternalLink
+        href={item.iri}
+        iconOnly
         title={title}
         rel="nofollow noopener noreferrer"
         target="_blank"
       >
         <gov-icon name="box-arrow-up-right" />
-      </a>
+      </ExternalLink>
     </dd>
   );
 }
@@ -1242,13 +1245,13 @@ function LicenseCondition({ className, condition, fallback, }: {
       {condition.showQuality ? <span className="quality"></span> : null}
       <div>
         {condition.href ? (
-          <a
+          <ExternalLink
             href={condition.href}
             rel="nofollow noopener noreferrer"
             target="_blank"
           >
             {condition.label}
-          </a>
+          </ExternalLink>
         ) : condition.label}
         <gov-icon
           name={condition.icon}
@@ -1279,13 +1282,13 @@ function FileDistributionColumn({ state, ctx }: {
           <li>
             {state.downloadArray.map((url) => (
               <div className="download">
-                <a href={url}>{ctx.t("download")}</a>
+                <ExternalLink href={url}>{ctx.t("download")}</ExternalLink>
                 <span className="quality"></span>
               </div>
             ))}
             {state.access ? (
               <div className="access">
-                <a href={state.access}>{ctx.t("access-information")}</a>
+                <ExternalLink href={state.access}>{ctx.t("access-information")}</ExternalLink>
                 <span className="quality"></span>
               </div>
             ) : null}
@@ -1295,7 +1298,7 @@ function FileDistributionColumn({ state, ctx }: {
           <li className="schema">
             {state.conformsTo.map((url) => (
               <>
-                <a href={url}>{ctx.t("schema")}</a>
+                <ExternalLink href={url}>{ctx.t("schema")}</ExternalLink>
                 <span className="quality"></span>
               </>
             ))}
@@ -1305,9 +1308,9 @@ function FileDistributionColumn({ state, ctx }: {
           <li>
             <div className="mediaType break-word-wrap">
               {state.mediaType.label}
-              <a href={state.mediaType.href}>
+              <ExternalLink href={state.mediaType.href} iconOnly>
                 <gov-icon name="box-arrow-up-right" />
-              </a>
+              </ExternalLink>
               <span className="quality"></span>
             </div>
             {ctx.t("media-type")}
@@ -1317,9 +1320,9 @@ function FileDistributionColumn({ state, ctx }: {
           <li>
             <div>
               {state.compressFormat.label}
-              <a href={state.compressFormat.href}>
+              <ExternalLink href={state.compressFormat.href} iconOnly>
                 <gov-icon name="box-arrow-up-right" />
-              </a>
+              </ExternalLink>
             </div>
             {ctx.t("compress-format")}
           </li>
@@ -1328,9 +1331,9 @@ function FileDistributionColumn({ state, ctx }: {
           <li>
             <div>
               {state.packageFormat.label}
-              <a href={state.packageFormat.href}>
+              <ExternalLink href={state.packageFormat.href} iconOnly>
                 <gov-icon name="box-arrow-up-right" />
-              </a>
+              </ExternalLink>
             </div>
             {ctx.t("package-format")}
           </li>
@@ -1359,19 +1362,19 @@ function DataServiceColumn({ state, ctx }: {
       <ul>
         <li>
           <div className="endpointDescription">
-            <a href={state.endpointDescription}>{ctx.t("endpoint-description")}</a>
+            <ExternalLink href={state.endpointDescription}>{ctx.t("endpoint-description")}</ExternalLink>
             <span className="quality"></span>
           </div>
           {state.access ? (
             <div className="access">
-              <a href={state.access}>{ctx.t("access-information")}</a>
+              <ExternalLink href={state.access}>{ctx.t("access-information")}</ExternalLink>
               <span className="quality"></span>
             </div>
           ) : null}
         </li>
         <li>
           <div className="endpointUrl">
-            <a href={state.endpointUrl}>Endpoint</a>
+            <ExternalLink href={state.endpointUrl}>Endpoint</ExternalLink>
             <span className="quality"></span>
           </div>
           {state.sparqlEditor ? (
@@ -1391,7 +1394,7 @@ function DataServiceColumn({ state, ctx }: {
           <li className="schema">
             {state.conformsTo.map((url) => (
               <>
-                <a href={url}>Standard</a>
+                <ExternalLink href={url}>Standard</ExternalLink>
                 <span className="quality"></span>
               </>
             ))}
@@ -1410,7 +1413,7 @@ function DataServiceColumn({ state, ctx }: {
         {state.documentation.length > 0 ? (
           <li>
             {state.documentation.map((url) => (
-              <a href={url}>{ctx.t("show-documentation")}</a>
+              <ExternalLink href={url}>{ctx.t("show-documentation")}</ExternalLink>
             ))}
           </li>
         ) : null}
@@ -1506,46 +1509,43 @@ function SharingSpecColumn({ index, state, ctx }: {
                                 </span>
                               </a>
                             ) : null}
-                            <a href={row.correspondingTerm}>
-                              <gov-icon
-                                name="box-arrow-up-right"
-                                title={ctx.t("concept-link-title")}
-                              />
-                            </a>
+                            <ExternalLink href={row.correspondingTerm} iconOnly title={ctx.t("concept-link-title")}>
+                              <gov-icon name="box-arrow-up-right" />
+                            </ExternalLink>
                           </>
                         ) : null}
                       </td>
                       <td>
                         {row.obtainedBy ? (
-                          <a
+                          <ExternalLink
                             href={row.obtainedBy.href}
                             rel="nofollow noopener noreferrer"
                             target="_blank"
                           >
                             {row.obtainedBy.label}
-                          </a>
+                          </ExternalLink>
                         ) : null}
                       </td>
                       <td>
                         {row.sharedAs ? (
-                          <a
+                          <ExternalLink
                             href={row.sharedAs.href}
                             rel="nofollow noopener noreferrer"
                             target="_blank"
                           >
                             {row.sharedAs.label}
-                          </a>
+                          </ExternalLink>
                         ) : null}
                       </td>
                       <td>
                         {row.sharedBy ? (
-                          <a
+                          <ExternalLink
                             href={row.sharedBy.href}
                             rel="nofollow noopener noreferrer"
                             target="_blank"
                           >
                             {row.sharedBy.label}
-                          </a>
+                          </ExternalLink>
                         ) : null}
                       </td>
                     </tr>

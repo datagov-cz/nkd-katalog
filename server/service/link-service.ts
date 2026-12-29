@@ -1,8 +1,9 @@
+import { safeHref } from "../html/escape.ts";
 
 export function createLinkService(template: string): LinkService {
   if (template === "") {
     return {
-      wrapLink: (url) => url,
+      wrapLink: (url) => safeHref(url),
     }
   }
   return {
@@ -12,7 +13,10 @@ export function createLinkService(template: string): LinkService {
 
 export interface LinkService {
 
-  wrapLink(url: string): string;
+  /**
+   * Returns null when there is no template and the URL is not safe for a link.
+   */
+  wrapLink(url: string): string | null;
 
 }
 

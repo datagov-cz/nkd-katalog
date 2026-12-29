@@ -6,12 +6,13 @@ import { Head } from "../../component/head.tsx";
 import { footerHtml } from "../../component/footer.ts";
 import { headerHtml } from "../../component/header.ts";
 import { renderToHtml } from "../../html/render-html.ts";
-import { breakLines, truncateForMetaDescription } from "../../html/escape.ts";
+import { breakLines, safeHref, truncateForMetaDescription } from "../../html/escape.ts";
 import { buildDetailSeoLinks } from "../../html/search-engine-optimization.ts";
 import type { NavigationEntry } from "../../service/navigation-service.ts";
 import type { Language } from "../../localization/index.ts";
 import type { ViewContext } from "../../service/view-context.ts";
 import { Dl, DdLink, PropertiesColumn, RelatedItems } from "../../component/detail-parts.tsx";
+import { ExternalLink } from "../../component/external-link.tsx";
 import type {
   ApplicationDetailApplication,
   ApplicationDetailData,
@@ -174,6 +175,7 @@ function ApplicationDetailMain({ state, ctx }: {
 }) {
   const app = state.application;
   const goToLink = ctx.t("go-to-link");
+  const applicationLink = safeHref(app.link);
   return (
     <gov-container class="application-container">
       <div>
@@ -186,14 +188,15 @@ function ApplicationDetailMain({ state, ctx }: {
           <h1 class="inline">{app.title}</h1>
         )}
         {app.author.iriVisible ? (
-          <a
-            href={app.author.iri ?? ""}
+          <ExternalLink
+            href={app.author.iri}
+            iconOnly
             title={goToLink}
             rel="nofollow noopener noreferrer"
             target="_blank"
           >
             <gov-icon name="box-arrow-up-right" />
-          </a>
+          </ExternalLink>
         ) : null}
       </div>
       <br />
@@ -214,17 +217,19 @@ function ApplicationDetailMain({ state, ctx }: {
           </Dl>
         </PropertiesColumn>
       </gov-grid>
-      <div>
-        <gov-button
-          color="primary"
-          type="outlined"
-          href={app.link ?? ""}
-          expanded=""
-          rel="nofollow noopener noreferrer"
-        >
-          {ctx.t("open-application")}
-        </gov-button>
-      </div>
+      {applicationLink !== null ? (
+        <div>
+          <gov-button
+            color="primary"
+            type="outlined"
+            href={applicationLink}
+            expanded=""
+            rel="nofollow noopener noreferrer"
+          >
+            {ctx.t("open-application")}
+          </gov-button>
+        </div>
+      ) : app.link ? <p>{app.link}</p> : null}
       <br />
       {state.datasets.visible ? (
         <>

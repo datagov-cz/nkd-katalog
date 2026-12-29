@@ -12,6 +12,7 @@ import type { NavigationEntry } from "../../service/navigation-service.ts";
 import type { Language } from "../../localization/index.ts";
 import type { ViewContext } from "../../service/view-context.ts";
 import { Dl, DdLink, PropertiesColumn, RelatedItems } from "../../component/detail-parts.tsx";
+import { ExternalLink } from "../../component/external-link.tsx";
 import type {
   SuggestionDetailData,
   SuggestionDetailQuery,
@@ -175,14 +176,15 @@ function SuggestionDetailMain({ state, ctx }: {
       <div>
         <h1>{suggestion.title}</h1>
         <h2 class="inline">{suggestion.publisher.title}</h2>
-        <a
-          href={suggestion.publisher.iri ?? ""}
+        <ExternalLink
+          href={suggestion.publisher.iri}
+          iconOnly
           title={goToLink}
           rel="nofollow noopener noreferrer"
           target="_blank"
         >
           <gov-icon name="box-arrow-up-right" />
-        </a>
+        </ExternalLink>
       </div>
       <br />
       <p dangerouslySetInnerHTML={{ __html: breakLines(suggestion.description) }} />
