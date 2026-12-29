@@ -53,8 +53,8 @@ export function parseDatasetListQuery(
     "formatLimit": asPositiveNumber(formatLimit, DEFAULT_FACET_SIZE),
     "dataServiceType": navigation.queryArgumentArrayFromClient(query, "data-service-type"),
     "dataServiceTypeLimit": -1, // We never limit this facet.
-    "temporalStart": navigation.queryArgumentFromClient(query, "temporal-start"),
-    "temporalEnd": navigation.queryArgumentFromClient(query, "temporal-end"),
+    "temporalStart": asDate(navigation.queryArgumentFromClient(query, "temporal-start")),
+    "temporalEnd": asDate(navigation.queryArgumentFromClient(query, "temporal-end")),
     "vdfPublicData": vdfPublicData,
     "vdfCodelist": vdfCodelist,
     "isPartOf": navigation.queryArgumentArrayFromClient(query, "is-part-of"),
@@ -89,7 +89,7 @@ export interface DatasetListQuery {
   pageSize: number;
   // Support for dataset series.
   isPartOf: string[];
-  // Temporal search.
+  // Temporal search, dates as YYYY-MM-DD.
   temporalStart: string | null;
   temporalEnd: string | null;
   // Theme facet.
@@ -178,6 +178,22 @@ function asPositiveNumber(value, defaultValue) {
   } else {
     return Math.max(1, result);
   }
+}
+
+/**
+ * The value is inserted to a Solr query, so we accept only an existing date
+ * in the YYYY-MM-DD format. Any other value is ignored.
+ */
+function asDate(value: string | null | undefined): string | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value ?? "")) {
+    return null;
+  }
+  // For a date like 2026-02-30, the result is an invalid or a different date.
+  const date = new Date(value + "T00:00:00Z");
+  if (isNaN(date.getTime()) || !date.toISOString().startsWith(value)) {
+    return null;
+  }
+  return value;
 }
 
 export function beforeLinkCallback(
