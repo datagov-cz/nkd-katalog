@@ -42,6 +42,11 @@ export interface HttpResponse {
    * Convert content to JSON.
    */
   json: () => Promise<unknown>;
+
+  /**
+   * Read content as a text.
+   */
+  text: () => Promise<string>;
 }
 
 /**

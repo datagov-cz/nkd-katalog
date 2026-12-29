@@ -1,23 +1,17 @@
 import { NavigationEntry } from "../service/navigation-service.ts";
-import { schedule } from "../service/scheduling.ts";
+import type { HttpConnector } from "../connector/http-connector.ts";
+import { createHtmlPartial } from "./partial.ts";
 
-const HEADER = {
-  cs: "",
-  en: "",
-};
+const HEADER = createHtmlPartial("header");
 
-export async function initializeHeader(baseUrl: string): Promise<void> {
-  await updateHeader(baseUrl);
-  schedule({ minutes: 5 }, () => updateHeader(baseUrl));
-}
-
-async function updateHeader(baseUrl: string): Promise<void> {
-  HEADER.cs = await (await fetch(baseUrl + "header.cs.html")).text();
-  HEADER.en = await (await fetch(baseUrl + "header.en.html")).text();
+export function initializeHeader(
+  http: HttpConnector, baseUrl: string,
+): Promise<void> {
+  return HEADER.initialize(http, baseUrl);
 }
 
 export function headerHtml(navigation, language: "cs" | "en", query) {
-  const template = HEADER[language];
+  const template = HEADER.html(language);
   return injectLanguageSelector(template, navigation, language, query);
 }
 

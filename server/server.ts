@@ -9,16 +9,16 @@ import { initializeHeader } from "./component/header.ts";
 import { initializeFooter } from "./component/footer.ts";
 
 (async function main() {
+  const http = createHttpConnector();
   // We need to initialize those components as they are loaded from an
   // external source.
   await Promise.all([
-    initializeHeader(configuration.server.partialsUrl),
-    initializeFooter(configuration.server.partialsUrl),
+    initializeHeader(http, configuration.server.partialsUrl),
+    initializeFooter(http, configuration.server.partialsUrl),
   ]);
   //
   const server = await createHttpServer(configuration);
   registerShutdown(server);
-  const http = createHttpConnector();
   const services = await createServices(configuration, http);
   // `wrapHandler` is the seam for the golden capture harness
   // (`tools/golden/capture.ts`); the plain server passes the handler through

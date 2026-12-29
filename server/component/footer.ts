@@ -1,20 +1,14 @@
-import { schedule } from "../service/scheduling.ts";
+import type { HttpConnector } from "../connector/http-connector.ts";
+import { createHtmlPartial } from "./partial.ts";
 
-const FOOTER = {
-  cs: "",
-  en: "",
-};
+const FOOTER = createHtmlPartial("footer");
 
-export async function initializeFooter(baseUrl: string): Promise<void> {
-  await updateFooter(baseUrl);
-  schedule({ minutes: 5 }, () => updateFooter(baseUrl));
-}
-
-async function updateFooter(baseUrl: string): Promise<void> {
-  FOOTER.cs = await (await fetch(baseUrl + "footer.cs.html")).text();
-  FOOTER.en = await (await fetch(baseUrl + "footer.en.html")).text();
+export function initializeFooter(
+  http: HttpConnector, baseUrl: string,
+): Promise<void> {
+  return FOOTER.initialize(http, baseUrl);
 }
 
 export function footerHtml(language: "cs" | "en") {
-  return FOOTER[language];
+  return FOOTER.html(language);
 }
