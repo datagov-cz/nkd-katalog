@@ -318,7 +318,7 @@
             .map(item => item.label)
             .forEach(item => labels[item["xml:lang"]] = item.value);
           // Set a new label.
-          element.innerHTML = labels[language] ?? labels["cs"] ?? labels["en"] ?? url;
+          element.textContent = labels[language] ?? labels["cs"] ?? labels["en"] ?? url;
         });
       });
     });
