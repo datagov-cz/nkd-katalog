@@ -1,6 +1,7 @@
 import { createTranslationService } from "../../../../service/translation-service.ts";
 import local from "./api-v2-quality-presenter-localization.mjs";
 import logger from "../../../../logger.ts";
+import { isSafeSparqlIri } from "../../../../data-source/shared/sparql.ts";
 
 /**
  * @param {import('../../../../service/service.mjs').Services} services
@@ -33,7 +34,14 @@ export default function createHandler(services) {
 }
 
 async function handleRequest(services, request, reply) {
-  const iri = request.query.iri ?? null;
+  const iri = request.query.iri;
+  if (!isSafeSparqlIri(iri)) {
+    reply
+      .code(400)
+      .header("Content-Type", "application/json; charset=utf-8")
+      .send({});
+    return;
+  }
   const languages = selectLanguages(request.query.language);
   const quality = await services.sparqlQuality.fetchQuality(languages, iri);
   const translation = services.translation[languages[0]];
